@@ -7,7 +7,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   // SPA: данные идут в Supabase с клиента (GitHub Pages / Capacitor / local).
   ssr: false,
-  devtools: { enabled: !isCapacitor && !isGithubPages },
+  // DevTools в mobile preview даёт лишний overflow и торчит в bottom-nav.
+  devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
     public: {

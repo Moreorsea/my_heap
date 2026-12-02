@@ -40,15 +40,23 @@
   }
 
   @media (max-width: 800px) {
+    .grid {
+      gap: 0.75rem;
+    }
+
     .grid > :deep(*),
     .grid :deep(.list-leave-active) {
-      flex-basis: calc(50% - 0.5rem);
-      width: calc(50% - 0.5rem);
-      max-width: calc(50% - 0.5rem);
+      flex-basis: calc(50% - 0.375rem);
+      width: calc(50% - 0.375rem);
+      max-width: calc(50% - 0.375rem);
     }
   }
 
   @media (max-width: 520px) {
+    .grid {
+      gap: 0.7rem;
+    }
+
     .grid > :deep(*),
     .grid :deep(.list-leave-active) {
       flex-basis: 100%;

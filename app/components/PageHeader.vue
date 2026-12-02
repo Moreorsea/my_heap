@@ -63,6 +63,32 @@
     gap: 0.5rem;
   }
 
+  @media (max-width: 900px) {
+    .page-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .page-header__title-row {
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+
+    h1 {
+      font-size: clamp(1.55rem, 7vw, 2rem);
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .page-header__actions {
+      flex: 0 0 auto;
+    }
+
+    .page-header__desc {
+      max-width: none;
+      font-size: 0.95rem;
+    }
+  }
+
   @keyframes rise {
     from {
       opacity: 0;

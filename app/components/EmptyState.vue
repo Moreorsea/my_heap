@@ -24,6 +24,17 @@
     text-align: center;
   }
 
+  @media (max-width: 900px) {
+    .empty {
+      padding: 1.75rem 1rem;
+    }
+
+    p {
+      max-width: none;
+      font-size: 0.95rem;
+    }
+  }
+
   .empty__orb {
     width: 3rem;
     height: 3rem;

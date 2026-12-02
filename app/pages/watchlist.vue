@@ -29,7 +29,7 @@
     <EmptyState
       v-if="!loading && !watchlist.length"
       title="Очередь пуста"
-      text="Добавьте первый фильм или сериал — список сохранится в MySQL."
+      text="Добавьте первый фильм или сериал — список сохранится в Supabase."
     />
 
     <ItemGrid v-else-if="watchlist.length">

@@ -36,20 +36,29 @@
   .shell {
     display: grid;
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
+    overflow-x: hidden;
+    background-color: var(--bg);
   }
 
   .shell__main {
     position: relative;
     min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background-color: var(--bg);
   }
 
   .shell__glow {
     pointer-events: none;
     position: absolute;
-    inset: 0 0 auto auto;
-    width: min(520px, 55vw);
+    top: 0;
+    right: 0;
+    width: min(520px, 50%);
     height: 280px;
     background: radial-gradient(circle at top right, rgb(31 138 122 / 18%), transparent 70%);
     animation: glow-drift 10s var(--ease) infinite alternate;
@@ -105,13 +114,56 @@
 
   @media (max-width: 900px) {
     .shell {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+
+    .shell__main {
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgb(21 27 36 / 28%) var(--bg);
+    }
+
+    .shell__main::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .shell__main::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    .shell__main::-webkit-scrollbar-thumb {
+      background: rgb(21 27 36 / 28%);
+      border-radius: 999px;
+      border: 2px solid var(--bg);
+    }
+
+    .shell__glow {
+      display: none;
     }
 
     .shell__content {
-      padding: 1.25rem 1rem;
-      padding-top: calc(1.25rem + env(safe-area-inset-top));
-      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      padding: 1rem 0.9rem;
+      padding-top: calc(0.85rem + env(safe-area-inset-top));
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: 420px) {
+    .shell__content {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
     }
   }
 </style>

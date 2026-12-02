@@ -186,7 +186,7 @@
 
   @media (max-width: 900px) {
     .sidebar {
-      display: none;
+      display: none !important;
     }
   }
 </style>
