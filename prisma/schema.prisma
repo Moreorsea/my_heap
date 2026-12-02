@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum MediaKind {
+  movie
+  series
+}
+
+enum MediaStatus {
+  want
+  watched
+}
+
+model Media {
+  id        String      @id @default(cuid())
+  title     String      @db.VarChar(255)
+  kind      MediaKind
+  status    MediaStatus @default(want)
+  year      Int?
+  note      String?     @db.Text
+  createdAt DateTime    @default(now())
+  tags      Tag[]       @relation("MediaTags")
+
+  @@index([status])
+  @@map("media")
+}
+
+model Tag {
+  id    String  @id @default(cuid())
+  name  String  @unique @db.VarChar(64)
+  media Media[] @relation("MediaTags")
+
+  @@map("tags")
+}
+
+model Book {
+  id        String   @id @default(cuid())
+  title     String   @db.VarChar(255)
+  author    String   @db.VarChar(255)
+  note      String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@map("books")
+}
+
+model Article {
+  id        String   @id @default(cuid())
+  title     String   @db.VarChar(255)
+  source    String?  @db.VarChar(255)
+  url       String?  @db.VarChar(2048)
+  note      String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@map("articles")
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String   @db.VarChar(255)
+  body      String   @db.LongText
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("notes")
+}
