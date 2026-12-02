@@ -1,6 +1,8 @@
-# Статический фронт на GitHub Pages (SPA).
-# API/MySQL на Pages недоступны — задайте секрет NUXT_PUBLIC_API_BASE
-# на URL задеплоенного бэкенда, иначе UI покажет ошибку загрузки.
+# Статический фронт на GitHub Pages + Supabase (Auth/DB).
+#
+# Секреты репозитория:
+#   NUXT_PUBLIC_SUPABASE_URL
+#   NUXT_PUBLIC_SUPABASE_ANON_KEY
 #
 # После первого пуша: Settings → Pages → Source: GitHub Actions
 # Сайт: https://moreorsea.github.io/my_heap/
@@ -22,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/ci
+  DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
   NUXT_APP_BASE_URL: /my_heap/
 
 jobs:
@@ -50,7 +52,8 @@ jobs:
         env:
           GITHUB_PAGES: 'true'
           NUXT_APP_BASE_URL: /my_heap/
-          NUXT_PUBLIC_API_BASE: ${{ secrets.NUXT_PUBLIC_API_BASE }}
+          NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
+          NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NUXT_PUBLIC_SUPABASE_ANON_KEY }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

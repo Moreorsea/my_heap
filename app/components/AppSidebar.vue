@@ -21,7 +21,10 @@
       </NuxtLink>
     </nav>
 
-    <p class="sidebar__foot">данные в MySQL через API</p>
+    <div class="sidebar__foot">
+      <p>данные в Supabase</p>
+      <button type="button" class="sidebar__logout" @click="onLogout">Выйти</button>
+    </div>
   </aside>
 </template>
 
@@ -31,6 +34,12 @@
   defineProps<{
     counts: Record<NavCountKey, number>
   }>()
+
+  const { signOut } = useAuth()
+
+  async function onLogout() {
+    await signOut()
+  }
 </script>
 
 <style scoped>
@@ -124,10 +133,34 @@
   }
 
   .sidebar__foot {
-    margin: 0;
+    margin-top: auto;
+    display: grid;
+    gap: 0.55rem;
     padding: 0 0.35rem;
     font-size: 0.75rem;
-    opacity: 0.55;
+    opacity: 0.7;
+  }
+
+  .sidebar__foot p {
+    margin: 0;
+    opacity: 0.8;
+  }
+
+  .sidebar__logout {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    opacity: 0.85;
+  }
+
+  .sidebar__logout:hover {
+    opacity: 1;
   }
 
   @keyframes sidebar-in {

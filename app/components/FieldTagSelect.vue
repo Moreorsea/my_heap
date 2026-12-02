@@ -65,8 +65,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { TagItem } from '~/types/heap'
-  import { apiFetch } from '~/utils/api'
+  import * as heapDb from '~/utils/heap-db'
 
   defineProps<{
     label: string
@@ -85,7 +84,10 @@
     data: tags,
     pending,
     refresh,
-  } = useAsyncData('all-tags', () => apiFetch<TagItem[]>('/api/tags'), { default: () => [] })
+  } = useAsyncData('all-tags', () => heapDb.fetchTags(), {
+    default: () => [],
+    server: false,
+  })
 
   const normalizedQuery = computed(() => query.value.trim().toLowerCase())
 

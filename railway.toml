@@ -1,0 +1,7 @@
+# https://docs.railway.com/guides/nuxt
+[build]
+builder = "RAILPACK"
+
+[deploy]
+startCommand = "pnpm run start:railway"
+restartPolicyType = "ON_FAILURE"

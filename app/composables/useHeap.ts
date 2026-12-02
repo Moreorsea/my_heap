@@ -1,13 +1,5 @@
-import type {
-  ArticleItem,
-  BookItem,
-  HeapState,
-  MediaItem,
-  MediaKind,
-  MediaStatus,
-  NoteItem,
-} from '~/types/heap'
-import { apiFetch } from '~/utils/api'
+import type { HeapState, MediaKind, MediaStatus, NoteItem } from '~/types/heap'
+import * as heapDb from '~/utils/heap-db'
 
 const HEAP_KEY = 'heap-state'
 
@@ -44,8 +36,9 @@ export function useHeap() {
     error: asyncError,
     refresh,
     status,
-  } = useAsyncData(HEAP_KEY, async () => cloneHeap(await apiFetch<HeapState>('/api/heap')), {
+  } = useAsyncData(HEAP_KEY, async () => cloneHeap(await heapDb.fetchHeapState()), {
     default: emptyState,
+    server: false,
     getCachedData(key, nuxtApp) {
       const cached = nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
       return cached ? cloneHeap(cached as HeapState) : undefined
@@ -94,16 +87,7 @@ export function useHeap() {
     note?: string
     tags?: string[] | string
   }) {
-    const item = await apiFetch<MediaItem>('/api/media', {
-      method: 'POST',
-      body: {
-        title: payload.title,
-        kind: payload.kind,
-        year: payload.year,
-        note: payload.note,
-        tags: payload.tags,
-      },
-    })
+    const item = await heapDb.createMedia(payload)
     const state = current()
     setState({ ...state, media: [item, ...state.media] })
   }
@@ -117,10 +101,7 @@ export function useHeap() {
   }
 
   async function updateMediaStatus(id: string, statusValue: MediaStatus) {
-    const item = await apiFetch<MediaItem>(`/api/media/${id}`, {
-      method: 'PATCH',
-      body: { status: statusValue },
-    })
+    const item = await heapDb.updateMedia(id, { status: statusValue })
     const state = current()
     setState({
       ...state,
@@ -130,7 +111,7 @@ export function useHeap() {
 
   async function removeMedia(id: string) {
     try {
-      await apiFetch(`/api/media/${id}`, { method: 'DELETE' })
+      await heapDb.deleteMedia(id)
     } catch (err) {
       if (!isNotFound(err)) throw err
     }
@@ -152,10 +133,7 @@ export function useHeap() {
       status?: MediaStatus
     },
   ) {
-    const item = await apiFetch<MediaItem>(`/api/media/${id}`, {
-      method: 'PATCH',
-      body: payload,
-    })
+    const item = await heapDb.updateMedia(id, payload)
     const state = current()
     setState({
       ...state,
@@ -165,17 +143,14 @@ export function useHeap() {
   }
 
   async function addBook(payload: { title: string; author: string; note?: string }) {
-    const item = await apiFetch<BookItem>('/api/books', {
-      method: 'POST',
-      body: payload,
-    })
+    const item = await heapDb.createBook(payload)
     const state = current()
     setState({ ...state, books: [item, ...state.books] })
   }
 
   async function removeBook(id: string) {
     try {
-      await apiFetch(`/api/books/${id}`, { method: 'DELETE' })
+      await heapDb.deleteBook(id)
     } catch (err) {
       if (!isNotFound(err)) throw err
     }
@@ -190,10 +165,7 @@ export function useHeap() {
     id: string,
     payload: { title?: string; author?: string; note?: string | null },
   ) {
-    const item = await apiFetch<BookItem>(`/api/books/${id}`, {
-      method: 'PATCH',
-      body: payload,
-    })
+    const item = await heapDb.updateBook(id, payload)
     const state = current()
     setState({
       ...state,
@@ -208,17 +180,14 @@ export function useHeap() {
     url?: string
     note?: string
   }) {
-    const item = await apiFetch<ArticleItem>('/api/articles', {
-      method: 'POST',
-      body: payload,
-    })
+    const item = await heapDb.createArticle(payload)
     const state = current()
     setState({ ...state, articles: [item, ...state.articles] })
   }
 
   async function removeArticle(id: string) {
     try {
-      await apiFetch(`/api/articles/${id}`, { method: 'DELETE' })
+      await heapDb.deleteArticle(id)
     } catch (err) {
       if (!isNotFound(err)) throw err
     }
@@ -238,10 +207,7 @@ export function useHeap() {
       note?: string | null
     },
   ) {
-    const item = await apiFetch<ArticleItem>(`/api/articles/${id}`, {
-      method: 'PATCH',
-      body: payload,
-    })
+    const item = await heapDb.updateArticle(id, payload)
     const state = current()
     setState({
       ...state,
@@ -251,20 +217,14 @@ export function useHeap() {
   }
 
   async function createNote(title = 'Новая заметка') {
-    const item = await apiFetch<NoteItem>('/api/notes', {
-      method: 'POST',
-      body: { title },
-    })
+    const item = await heapDb.createNote(title)
     const state = current()
     setState({ ...state, notes: [item, ...state.notes] })
     return item
   }
 
   async function updateNote(id: string, patch: Partial<Pick<NoteItem, 'title' | 'body'>>) {
-    const item = await apiFetch<NoteItem>(`/api/notes/${id}`, {
-      method: 'PATCH',
-      body: patch,
-    })
+    const item = await heapDb.updateNote(id, patch)
     const state = current()
     setState({
       ...state,
@@ -275,7 +235,7 @@ export function useHeap() {
 
   async function removeNote(id: string) {
     try {
-      await apiFetch(`/api/notes/${id}`, { method: 'DELETE' })
+      await heapDb.deleteNote(id)
     } catch (err) {
       if (!isNotFound(err)) throw err
     }
@@ -291,7 +251,7 @@ export function useHeap() {
   }
 
   async function seedDemo() {
-    await apiFetch('/api/seed?force=1', { method: 'POST' })
+    await heapDb.seedDemoForce()
     await refresh()
   }
 

@@ -1,7 +1,12 @@
 export const mediaWithTags = {
   include: {
     tags: {
-      orderBy: { name: 'asc' as const },
+      include: {
+        tag: true,
+      },
+      orderBy: {
+        tag: { name: 'asc' as const },
+      },
     },
   },
 }

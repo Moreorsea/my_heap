@@ -1,22 +1,21 @@
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: my_heap_mysql
+  postgres:
+    image: postgres:16-alpine
+    container_name: my_heap_postgres
     restart: unless-stopped
     ports:
-      - '3306:3306'
+      - '5432:5432'
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: my_heap
-      MYSQL_USER: my_heap
-      MYSQL_PASSWORD: my_heap
+      POSTGRES_DB: my_heap
+      POSTGRES_USER: my_heap
+      POSTGRES_PASSWORD: my_heap
     volumes:
-      - my_heap_mysql_data:/var/lib/mysql
+      - my_heap_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uroot', '-proot']
+      test: ['CMD-SHELL', 'pg_isready -U my_heap -d my_heap']
       interval: 5s
       timeout: 5s
       retries: 20
 
 volumes:
-  my_heap_mysql_data:
+  my_heap_postgres_data:

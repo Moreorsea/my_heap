@@ -1,5 +1,5 @@
 <template>
-  <button class="btn" :class="`btn--${variant}`" :type="type">
+  <button class="btn" :class="`btn--${variant}`" :type="type" :disabled="disabled">
     <slot />
   </button>
 </template>
@@ -9,10 +9,12 @@
     defineProps<{
       variant?: 'primary' | 'ghost' | 'danger'
       type?: 'button' | 'submit' | 'reset'
+      disabled?: boolean
     }>(),
     {
       variant: 'primary',
       type: 'button',
+      disabled: false,
     },
   )
 </script>

@@ -21,6 +21,8 @@ export default defineEventHandler(async (event) => {
 
   try {
     if (hasTags && tags) {
+      await prisma.mediaTag.deleteMany({ where: { mediaId: id } })
+
       const upserted = await Promise.all(
         tags.map((name) =>
           prisma.tag.upsert({
@@ -31,21 +33,11 @@ export default defineEventHandler(async (event) => {
         ),
       )
 
-      const item = await prisma.media.update({
-        where: { id },
-        data: {
-          ...(body.title !== undefined ? { title: body.title } : {}),
-          ...(body.kind !== undefined ? { kind: body.kind } : {}),
-          ...(body.status !== undefined ? { status: body.status } : {}),
-          ...(body.year !== undefined ? { year: body.year } : {}),
-          ...(body.note !== undefined ? { note: body.note || null } : {}),
-          tags: {
-            set: upserted.map((tag) => ({ id: tag.id })),
-          },
-        },
-        ...mediaWithTags,
-      })
-      return serializeMedia(item)
+      if (upserted.length > 0) {
+        await prisma.mediaTag.createMany({
+          data: upserted.map((tag) => ({ mediaId: id, tagId: tag.id })),
+        })
+      }
     }
 
     const item = await prisma.media.update({

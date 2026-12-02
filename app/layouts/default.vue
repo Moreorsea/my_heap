@@ -8,8 +8,9 @@
         <div v-else-if="error" class="state state--error">
           <p>{{ error }}</p>
           <p class="state__hint">
-            Проверьте, что MySQL запущен и API доступен. Для Capacitor укажите
-            <code>NUXT_PUBLIC_API_BASE</code>.
+            Проверьте Supabase: URL/anon key в
+            <code>.env</code>, миграции и RLS (<code>supabase/rls.sql</code>), что вы вошли в
+            аккаунт.
           </p>
           <div class="state__actions">
             <UiButton @click="() => refresh()">Повторить</UiButton>

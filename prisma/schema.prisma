@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -23,28 +23,38 @@ model Media {
   kind      MediaKind
   status    MediaStatus @default(want)
   year      Int?
-  note      String?     @db.Text
-  createdAt DateTime    @default(now())
-  tags      Tag[]       @relation("MediaTags")
+  note      String?
+  createdAt DateTime    @default(now()) @map("created_at")
+  tags      MediaTag[]
 
   @@index([status])
   @@map("media")
 }
 
 model Tag {
-  id    String  @id @default(cuid())
-  name  String  @unique @db.VarChar(64)
-  media Media[] @relation("MediaTags")
+  id    String     @id @default(cuid())
+  name  String     @unique @db.VarChar(64)
+  media MediaTag[]
 
   @@map("tags")
+}
+
+model MediaTag {
+  mediaId String @map("media_id")
+  tagId   String @map("tag_id")
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  tag     Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([mediaId, tagId])
+  @@map("media_tags")
 }
 
 model Book {
   id        String   @id @default(cuid())
   title     String   @db.VarChar(255)
   author    String   @db.VarChar(255)
-  note      String?  @db.Text
-  createdAt DateTime @default(now())
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at")
 
   @@map("books")
 }
@@ -54,8 +64,8 @@ model Article {
   title     String   @db.VarChar(255)
   source    String?  @db.VarChar(255)
   url       String?  @db.VarChar(2048)
-  note      String?  @db.Text
-  createdAt DateTime @default(now())
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at")
 
   @@map("articles")
 }
@@ -63,9 +73,9 @@ model Article {
 model Note {
   id        String   @id @default(cuid())
   title     String   @db.VarChar(255)
-  body      String   @db.LongText
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("notes")
 }

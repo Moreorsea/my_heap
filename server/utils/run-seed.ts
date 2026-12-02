@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { seedHeap } from './seed-data'
-import { normalizeTagNames, tagConnectOrCreate } from './tags'
+import { normalizeTagNames } from './tags'
 
 export async function isDatabaseEmpty(client: PrismaClient) {
   const [media, books, articles, notes] = await Promise.all([
@@ -23,6 +23,7 @@ export async function runSeed(client: PrismaClient, options: { force?: boolean }
   }
 
   await client.$transaction([
+    client.mediaTag.deleteMany(),
     client.media.deleteMany(),
     client.book.deleteMany(),
     client.article.deleteMany(),
@@ -44,7 +45,14 @@ export async function runSeed(client: PrismaClient, options: { force?: boolean }
         tags:
           tags.length > 0
             ? {
-                connectOrCreate: tagConnectOrCreate(tags),
+                create: tags.map((name) => ({
+                  tag: {
+                    connectOrCreate: {
+                      where: { name },
+                      create: { name },
+                    },
+                  },
+                })),
               }
             : undefined,
       },

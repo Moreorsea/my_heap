@@ -23,7 +23,14 @@ export default defineEventHandler(async (event) => {
       tags:
         tags.length > 0
           ? {
-              connectOrCreate: tagConnectOrCreate(tags),
+              create: tags.map((name) => ({
+                tag: {
+                  connectOrCreate: {
+                    where: { name },
+                    create: { name },
+                  },
+                },
+              })),
             }
           : undefined,
     },

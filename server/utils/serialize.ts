@@ -1,6 +1,6 @@
-import type { Article, Book, Media, Note, Tag } from '@prisma/client'
+import type { Article, Book, Media, MediaTag, Note, Tag } from '@prisma/client'
 
-type MediaWithTags = Media & { tags?: Tag[] }
+type MediaWithTags = Media & { tags?: (MediaTag & { tag: Tag })[] }
 
 export function serializeMedia(item: MediaWithTags) {
   return {
@@ -10,7 +10,7 @@ export function serializeMedia(item: MediaWithTags) {
     status: item.status,
     year: item.year ?? undefined,
     note: item.note ?? undefined,
-    tags: item.tags?.map((tag) => tag.name) ?? [],
+    tags: item.tags?.map((row) => row.tag.name) ?? [],
     createdAt: item.createdAt.toISOString(),
   }
 }
